@@ -6,7 +6,7 @@ The paper URL is:
 
 https://listeningtech.github.io/ldwt/
 
-Audio clips are short excerpts exported from the corrected measured-RIR evaluation run:
+Audio clips are short excerpts exported from the measured-RIR evaluation run:
 
 `runs_finetune_recorded/20260804_080758/test_outputs_iprdwt_rerecorded/examples_full_audio`
 
