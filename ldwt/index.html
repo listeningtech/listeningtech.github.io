@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LDWT Interference Reduction: Listening Examples</title>
+    <meta name="description" content="Listening examples and results for learnable discrete wavelet transform front ends for multichannel musical interference reduction.">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav" aria-label="Primary">
+        <a class="mark" href="#top">LDWT</a>
+        <div class="nav-links">
+          <a href="#listen">Listen</a>
+          <a href="#results">Results</a>
+          <a href="#interpretation">Interpretation</a>
+          <a href="#reproducibility">Reproducibility</a>
+        </div>
+      </nav>
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="kicker">Learnable DWT front ends for multichannel musical interference reduction</p>
+          <h1>Audio examples for the LDWT TASLP submission</h1>
+          <p>
+            This page provides short listening excerpts, full-table results, and signal-processing
+            interpretation figures for the measured-RIR and simulated MUSDB18HQ experiments.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#listen">Play Examples</a>
+            <a class="button" href="#results">View Tables</a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <img src="./assets/figures/effective_subband_responses.png" alt="Effective subband responses learned by the LDWT front end">
+        </figure>
+      </section>
+    </header>
+
+    <main>
+      <section class="section" id="listen">
+        <div class="section-heading">
+          <p class="kicker">Measured-RIR listening examples</p>
+          <h2>Input, target, and LDWT output</h2>
+          <p>
+            Clips are 12-second excerpts from the corrected matched-RIR evaluation run. Each
+            input/target/output triplet uses one common listening gain.
+          </p>
+        </div>
+
+        <div class="example-grid" id="examples"></div>
+      </section>
+
+      <section class="section alt" id="results">
+        <div class="section-heading">
+          <p class="kicker">Evaluation summary</p>
+          <h2>Main results</h2>
+          <p>Higher SI-SDR, SIR, SAR, SIR(B), and EXP are better.</p>
+        </div>
+
+        <div class="table-wrap">
+          <h3>Table I: Simulated MUSDB18HQ</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th><th>SI-SDR</th><th>SIR</th><th>SAR</th><th>SIR(B)</th><th>EXP (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Reference</td><td>5.00</td><td>7.38</td><td>11.95</td><td>6.51</td><td>96.16</td></tr>
+              <tr><td>KAMIR</td><td>9.55</td><td>32.99</td><td>9.69</td><td>26.66</td><td>89.51</td></tr>
+              <tr><td>CAE</td><td>8.40</td><td>31.00</td><td>8.48</td><td>22.27</td><td>84.49</td></tr>
+              <tr><td>cGANIR</td><td>6.65</td><td>31.52</td><td>6.70</td><td>22.32</td><td>84.07</td></tr>
+              <tr><td>HTDemucs</td><td>6.10</td><td>26.84</td><td>6.44</td><td>24.79</td><td>84.32</td></tr>
+              <tr class="best"><td>LDWT</td><td>12.67</td><td>37.96</td><td>12.74</td><td>30.60</td><td>96.69</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <h3>Table II: Measured-RIR MUSDB18HQ</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th><th>SI-SDR</th><th>SIR</th><th>SAR</th><th>SIR(B)</th><th>EXP (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Reference</td><td>15.63</td><td>33.59</td><td>16.01</td><td>23.98</td><td>91.39</td></tr>
+              <tr><td>KAMIR</td><td>4.64</td><td>38.74</td><td>4.76</td><td>17.29</td><td>76.62</td></tr>
+              <tr><td>CAE</td><td>19.46</td><td>48.98</td><td>19.50</td><td>32.99</td><td>96.03</td></tr>
+              <tr><td>cGANIR</td><td>6.21</td><td>41.52</td><td>6.28</td><td>22.36</td><td>81.79</td></tr>
+              <tr><td>HTDemucs</td><td>6.57</td><td>34.04</td><td>6.87</td><td>20.71</td><td>78.28</td></tr>
+              <tr class="best"><td>LDWT</td><td>31.16</td><td>64.28</td><td>31.17</td><td>40.94</td><td>77.86</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="interpretation">
+        <div class="section-heading">
+          <p class="kicker">Wavelet interpretation</p>
+          <h2>Learned front-end behavior</h2>
+          <p>
+            The LDWT front end adapts the analysis representation while preserving a wavelet-like
+            multiresolution structure. These figures summarize subband responses, residual
+            interference distribution, and measured-RIR conditioning associations.
+          </p>
+        </div>
+        <div class="figure-grid">
+          <figure>
+            <img src="./assets/figures/effective_subband_responses.png" alt="LDWT effective subband responses">
+            <figcaption>Effective learned subband responses.</figcaption>
+          </figure>
+          <figure>
+            <img src="./assets/figures/subband_interference_error_bars.png" alt="Subband residual interference error bars">
+            <figcaption>Residual interference energy by subband.</figcaption>
+          </figure>
+          <figure>
+            <img src="./assets/figures/rir_condition_heatmap.png" alt="Measured-RIR condition-number heatmap">
+            <figcaption>Measured-RIR condition-number summary.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section alt">
+        <div class="section-heading">
+          <p class="kicker">Stress test</p>
+          <h2>Performance versus nominal bleed level</h2>
+        </div>
+        <div class="figure-grid two">
+          <figure>
+            <img src="./assets/figures/edge_bleed_sisdr_nominal.png" alt="SI-SDR versus nominal bleed">
+            <figcaption>SI-SDR versus nominal bleed.</figcaption>
+          </figure>
+          <figure>
+            <img src="./assets/figures/edge_bleed_sirb_nominal.png" alt="SIR(B) versus nominal bleed">
+            <figcaption>SIR(B) versus nominal bleed.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section compact" id="reproducibility">
+        <div class="section-heading">
+          <p class="kicker">Reproducibility</p>
+          <h2>Clip provenance</h2>
+          <p>
+            The audio excerpts were exported from
+            <code>runs_finetune_recorded/20260804_080758/test_outputs_iprdwt_rerecorded/examples_full_audio</code>.
+            Per-clip start times and listening gains are listed in
+            <a href="./assets/audio/clips_manifest.csv">clips_manifest.csv</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Listening Technology Laboratory · University of Illinois Chicago</p>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
+
