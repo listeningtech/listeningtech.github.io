@@ -1,0 +1,39 @@
+{
+  "sample_rate_hz": 44100,
+  "normalization": {
+    "vocals": 1.630719133438286,
+    "drums": 0.8944494721504541,
+    "bass": 2.1830130602680526,
+    "other": 1.0376224735971187
+  },
+  "files": {
+    "vocals": {
+      "input": "vocals_input.wav",
+      "girnet": "vocals_girnet.wav",
+      "attention": "vocals_attention.wav",
+      "htdemucs": "vocals_htdemucs.wav",
+      "reference": "vocals_reference.wav"
+    },
+    "drums": {
+      "input": "drums_input.wav",
+      "girnet": "drums_girnet.wav",
+      "attention": "drums_attention.wav",
+      "htdemucs": "drums_htdemucs.wav",
+      "reference": "drums_reference.wav"
+    },
+    "bass": {
+      "input": "bass_input.wav",
+      "girnet": "bass_girnet.wav",
+      "attention": "bass_attention.wav",
+      "htdemucs": "bass_htdemucs.wav",
+      "reference": "bass_reference.wav"
+    },
+    "other": {
+      "input": "other_input.wav",
+      "girnet": "other_girnet.wav",
+      "attention": "other_attention.wav",
+      "htdemucs": "other_htdemucs.wav",
+      "reference": "other_reference.wav"
+    }
+  }
+}
