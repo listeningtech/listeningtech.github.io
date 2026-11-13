@@ -27,7 +27,7 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="eyebrow">Interactive paper supplement · IEEE SPL submission</p>
+        <p class="eyebrow">Interactive research supplement</p>
         <h1>Hear less bleed.<br><em>See where it came from.</em></h1>
         <p class="lede">GIRNet separates ordered close microphones while estimating a directed matrix <i>A</i>. Entry <i>A</i><sub>ij</sub> describes source <i>j</i> leaking into microphone <i>i</i>—and the same entry weights the cross-microphone message used by the separator.</p>
         <div class="hero-actions">
@@ -147,14 +147,14 @@
             <li>Switch to <b>GIRNet</b>, <b>Attention</b>, or <b>HTDemucs</b> without pausing.</li>
             <li>Use <b>Reference</b> only for the controlled example.</li>
           </ol>
-          <p>HTDemucs is the strongest separation baseline here. GIRNet’s distinct contribution is a directed, testable path representation.</p>
+          <p>HTDemucs has the highest aggregate separation scores here. GIRNet additionally exposes a directed path representation that can be inspected and intervened on.</p>
         </aside>
       </div>
     </section>
 
     <section id="evidence" class="section evidence-section">
       <div class="section-heading">
-        <div><p class="section-index">04 / EVIDENCE</p><h2>Separation is only half the claim.</h2></div>
+        <div><p class="section-index">04 / EVIDENCE</p><h2>Separation and graph evidence.</h2></div>
         <p>All systems below use the same 4,500 heterogeneous MUSDB18HQ test mixtures. GIRNet is not the highest-SI-SDR system; it is the only compared separator that exposes a supervised directed matrix and uses it inside the computation.</p>
       </div>
 
@@ -174,9 +174,9 @@
           <p class="table-note">dB metrics; matched configurations. Runtime: batch size 2 on RTX PRO 6000 Blackwell Max-Q. *KAMIR estimates a leakage matrix, but does not provide GIRNet’s supervised segment-level graph semantics.</p>
         </div>
 
-        <div class="claim-card">
+        <div class="graph-card">
           <p class="kicker">GRAPH RECOVERY</p>
-          <div class="claim-number">0.810</div>
+          <div class="graph-number">0.810</div>
           <p>within-mixture Pearson <i>r</i></p>
           <div class="mini-metrics"><span><b>85.75%</b> edge-order</span><span><b>5.29 dB</b> MAE</span><span><b>44.51%</b> strongest edge</span></div>
           <p class="fineprint">Strongest-edge chance: 8.33%. Estimated levels compress the dB range and are not precision transfer-function measurements.</p>
