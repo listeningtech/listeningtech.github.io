@@ -59,7 +59,7 @@
           <g class="hero-node" transform="translate(110 165)"><circle r="43"/><text y="4">O</text><text class="node-label" y="66">Other</text></g>
           <g class="matrix-chip"><rect x="345" y="304" width="150" height="72" rx="12"/><text x="360" y="329">selected path</text><text class="chip-value" x="360" y="356">Bass → drums</text></g>
         </svg>
-        <div class="hero-stat"><strong>0.810</strong><span>within-mixture graph <i>r</i></span></div>
+        <div class="hero-stat"><strong>0.78</strong><span>within-mixture graph correlation <i>ρ</i></span></div>
       </div>
     </section>
 
@@ -67,7 +67,7 @@
       <p class="section-index">01 / PREMISE</p>
       <div>
         <h2>A global bleed knob is not enough.</h2>
-        <p>Real microphone layouts are asymmetric: geometry, directivity, and source level make one path strong while its reverse can be weak. Our principal benchmark places nine path levels from −40 to 0 dB across the twelve directed off-diagonal entries of every mixture.</p>
+        <p>Real microphone layouts are asymmetric: geometry, directivity, and source level make one path strong while its reverse can be weak. Our benchmark draws each of the twelve directed path levels of every mixture independently from −40 to 0 dB, so no global level or fixed pattern can explain the graph.</p>
       </div>
       <div class="equation-card" aria-label="GIRNet message equation">
         <span>message into receiver <i>i</i></span>
@@ -163,28 +163,28 @@
           <table>
             <thead><tr><th>System</th><th>SI-SDRi</th><th>SIRi</th><th>SAR</th><th>Params</th><th>5-s runtime</th><th>Directed <i>A</i></th></tr></thead>
             <tbody>
-              <tr class="focus"><th>GIRNet</th><td>5.447</td><td>12.152</td><td>15.136</td><td>15.67M</td><td>51.1 ms</td><td><span class="yes">yes</span></td></tr>
-              <tr><th>Attention</th><td>5.973</td><td>11.948</td><td>15.865</td><td>15.92M</td><td>60.9 ms</td><td>—</td></tr>
-              <tr><th>HTDemucs</th><td><b>7.629</b></td><td><b>16.029</b></td><td><b>17.174</b></td><td>41.98M</td><td>241.0 ms</td><td>—</td></tr>
-              <tr><th>cGANIR</th><td>−2.234</td><td>2.188</td><td>12.724</td><td>7.70M</td><td>—</td><td>—</td></tr>
-              <tr><th>CAE</th><td>−3.449</td><td>6.588</td><td>6.615</td><td>1.08M</td><td>—</td><td>—</td></tr>
-              <tr><th>KAMIR</th><td>−1.338</td><td>3.505</td><td>13.098</td><td>0</td><td>—</td><td>matrix*</td></tr>
+              <tr class="focus"><th>GIRNet</th><td>6.316</td><td>12.350</td><td>17.242</td><td>15.73M</td><td>51.7 ms</td><td><span class="yes">yes</span></td></tr>
+              <tr><th>Attention</th><td>6.376</td><td>12.647</td><td>16.996</td><td>15.92M</td><td>56.1 ms</td><td>—</td></tr>
+              <tr><th>HTDemucs</th><td><b>7.127</b></td><td><b>15.027</b></td><td><b>17.937</b></td><td>41.98M</td><td>101.3 ms</td><td>—</td></tr>
+              <tr><th>cGANIR</th><td>−2.431</td><td>2.678</td><td>12.138</td><td>7.70M</td><td>—</td><td>—</td></tr>
+              <tr><th>CAE</th><td>−2.495</td><td>6.943</td><td>8.852</td><td>1.08M</td><td>—</td><td>—</td></tr>
+              <tr><th>KAMIR</th><td>−1.226</td><td>4.039</td><td>13.565</td><td>0</td><td>—</td><td>matrix*</td></tr>
             </tbody>
           </table>
-          <p class="table-note">dB metrics; matched configurations. Runtime: batch size 2 on RTX PRO 6000 Blackwell Max-Q. *KAMIR estimates a leakage matrix, but does not provide GIRNet’s supervised segment-level graph semantics.</p>
+          <p class="table-note">dB metrics on the random-level test (4,500 mixtures, 50 songs); all learned systems trained on the same random-level data. Runtime: batch size 2, measured sequentially on an idle RTX PRO 6000 Blackwell Max-Q. GIRNet vs Attention SI-SDRi difference is not statistically resolved (95% CI [−0.02, 0.14] dB). *KAMIR estimates a leakage matrix, but does not provide GIRNet’s supervised segment-level graph semantics.</p>
         </div>
 
         <div class="graph-card">
           <p class="kicker">GRAPH RECOVERY</p>
-          <div class="graph-number">0.810</div>
-          <p>within-mixture Pearson <i>r</i></p>
-          <div class="mini-metrics"><span><b>85.75%</b> edge-order</span><span><b>5.29 dB</b> MAE</span><span><b>44.51%</b> strongest edge</span></div>
+          <div class="graph-number">0.784</div>
+          <p>within-mixture Pearson correlation <i>ρ</i></p>
+          <div class="mini-metrics"><span><b>79.97%</b> edge-order</span><span><b>5.45 dB</b> MAE</span><span><b>50.76%</b> strongest edge</span></div>
           <p class="fineprint">Strongest-edge chance: 8.33%. Estimated levels compress the dB range and are not precision transfer-function measurements.</p>
         </div>
       </div>
 
       <div class="intervention-card">
-        <div><p class="kicker">FIXED-WEIGHT INTERVENTION</p><h3>Change only the graph. Watch the separator respond.</h3><p>Network weights and audio remain fixed. Oracle paths help slightly; reversing or destroying edge direction is catastrophic.</p></div>
+        <div><p class="kicker">FIXED-WEIGHT INTERVENTION</p><h3>Change only the graph. Watch the separator respond.</h3><p>Network weights and audio remain fixed. Oracle paths help slightly; transposing or permuting the edges hurts far more than equalizing them, and removing all messages hurts most.</p></div>
         <div id="intervention-bars" class="intervention-bars" aria-label="Graph intervention SI-SDR improvement"></div>
       </div>
     </section>
@@ -195,8 +195,8 @@
         <p>Sanidha tests graph recovery after cross-domain adaptation. Saraga asks a different question: can the model expose plausible directed structure when clean references do not exist?</p>
       </div>
       <div class="external-grid">
-        <article><span class="dataset-tag">SANIDHA · CONTROLLED</span><strong>8.421 dB</strong><h3>Held-out SI-SDR improvement</h3><p>Six held-out performances. Graph recovery remains correlated with the known construction.</p><dl><div><dt>Graph <i>r</i></dt><dd>0.771</dd></div><div><dt>Pair order</dt><dd>83.62%</dd></div><div><dt>Edge MAE</dt><dd>5.88 dB</dd></div></dl></article>
-        <article><span class="dataset-tag">SARAGA · REAL</span><strong>46</strong><h3>Reference-free recordings</h3><p>Five concerts, 900 segments. The population graph identifies mridangam → ghatam microphone as the strongest median direction.</p><dl><div><dt>Ghatam burden</dt><dd>0.121</dd></div><div><dt>Dominant attribution</dt><dd>64.9%</dd></div><div><dt>Interpretation</dt><dd>relative</dd></div></dl></article>
+        <article><span class="dataset-tag">SANIDHA · CONTROLLED</span><strong>9.95 dB</strong><h3>Held-out SI-SDR improvement</h3><p>Six held-out performances. Graph recovery remains correlated with the known construction.</p><dl><div><dt>Graph <i>ρ</i></dt><dd>0.708</dd></div><div><dt>Pair order</dt><dd>76.61%</dd></div><div><dt>Edge MAE</dt><dd>6.08 dB</dd></div></dl></article>
+        <article><span class="dataset-tag">SARAGA · REAL</span><strong>46</strong><h3>Reference-free recordings</h3><p>Five concerts, 900 segments. The population graph identifies mridangam → ghatam microphone as the strongest median direction.</p><dl><div><dt>Ghatam burden</dt><dd>0.050</dd></div><div><dt>Mridangam share</dt><dd>57.0%</dd></div><div><dt>Interpretation</dt><dd>relative</dd></div></dl></article>
         <article class="scope-card"><span class="dataset-tag">SCOPE</span><h3>What the matrix is—and is not</h3><p>On controlled data, <i>A</i> is supervised against known amplitude ratios. On Saraga, it is a calibrated model score: useful for ordering and relative attribution, but not a measured acoustic transfer gain or contamination percentage.</p></article>
       </div>
     </section>
