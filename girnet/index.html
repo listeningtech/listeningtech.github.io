@@ -29,7 +29,7 @@
       <div class="hero-copy">
         <p class="eyebrow">Interactive research supplement</p>
         <h1>Hear less bleed.<br><em>See where it came from.</em></h1>
-        <p class="lede">GIRNet separates ordered close microphones while estimating a directed matrix <i>A</i>. Entry <i>A</i><sub>ij</sub> describes source <i>j</i> leaking into microphone <i>i</i>—and the same entry weights the cross-microphone message used by the separator.</p>
+        <p class="lede">GIRNet removes bleed from every close-microphone channel while estimating a directed matrix <i>Â</i>. Entry <i>Â</i><sub>ij</sub> describes source <i>j</i> leaking into microphone <i>i</i>—and the same entry weights the cross-channel message used by the separator.</p>
         <div class="hero-actions">
           <a class="button primary" href="#matrix-lab">Explore the matrix</a>
           <a class="button ghost" href="#listen">Compare audio</a>
@@ -71,7 +71,7 @@
       </div>
       <div class="equation-card" aria-label="GIRNet message equation">
         <span>message into receiver <i>i</i></span>
-        <strong>G<sub>i</sub> = Σ<sub>j≠i</sub> A<sub>ij</sub> W<sub>m</sub>Z<sub>j</sub></strong>
+        <strong><b>g</b><sub>i</sub> = Σ<sub>j≠i</sub> Â<sub>ij</sub> W<sub>m</sub><b>B</b><sub>j</sub></strong>
         <small>the reported edge is the computation weight</small>
       </div>
     </section>
@@ -179,7 +179,7 @@
           <div class="graph-number">0.784</div>
           <p>within-mixture Pearson correlation <i>ρ</i></p>
           <div class="mini-metrics"><span><b>79.97%</b> edge-order</span><span><b>5.45 dB</b> MAE</span><span><b>50.76%</b> strongest edge</span></div>
-          <p class="fineprint">Strongest-edge chance: 8.33%. Estimated levels compress the dB range and are not precision transfer-function measurements.</p>
+          <p class="fineprint">Strongest-edge chance: 8.33%. The graph follows the paths, not source loudness: with paths fixed, independent source gains of up to ±6 dB lower <i>ρ</i> only to 0.750 (0.679 at ±12 dB). Estimated levels compress the dB range, so the graph ranks paths rather than measuring their gains.</p>
         </div>
       </div>
 
