@@ -1,0 +1,92 @@
+{
+  "selection": "test mixture with the highest mean GIRNet SI-SDRi on the random-level test (4,500 mixtures; mean 6.32 dB)",
+  "index": 1954,
+  "track": "Motor Tapes - Shore",
+  "start_sample": 9481500,
+  "rt60_seconds": 0.4,
+  "source_order": [
+    "vocals",
+    "drums",
+    "bass",
+    "other"
+  ],
+  "sisdri_db": {
+    "vocals": {
+      "girnet": 5.69,
+      "attention": 7.86,
+      "htdemucs": 8.21
+    },
+    "drums": {
+      "girnet": 23.75,
+      "attention": 24.21,
+      "htdemucs": 26.57
+    },
+    "bass": {
+      "girnet": 28.36,
+      "attention": 28.86,
+      "htdemucs": 32.71
+    },
+    "other": {
+      "girnet": 8.56,
+      "attention": 8.56,
+      "htdemucs": 14.99
+    }
+  },
+  "mean_sisdri_db": {
+    "girnet": 16.59,
+    "attention": 17.37,
+    "htdemucs": 20.62
+  },
+  "true_edge_levels_db": [
+    [
+      0.0,
+      -7.71,
+      -18.27,
+      -27.7
+    ],
+    [
+      -9.32,
+      0.0,
+      -13.33,
+      -15.59
+    ],
+    [
+      -12.89,
+      -23.77,
+      0.0,
+      -32.42
+    ],
+    [
+      -4.14,
+      -30.87,
+      -7.56,
+      0.0
+    ]
+  ],
+  "predicted_edge_levels_db": [
+    [
+      0.0,
+      -21.290000915527344,
+      -21.18000030517578,
+      -24.540000915527344
+    ],
+    [
+      -4.789999961853027,
+      0.0,
+      -25.540000915527344,
+      -13.569999694824219
+    ],
+    [
+      -9.699999809265137,
+      -7.159999847412109,
+      0.0,
+      -13.65999984741211
+    ],
+    [
+      -3.9700000286102295,
+      -4.610000133514404,
+      -23.979999542236328,
+      0.0
+    ]
+  ]
+}

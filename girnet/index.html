@@ -3,160 +3,260 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive supplementary material for GIRNet: directed-graph learning for interpretable microphone bleed reduction.">
-  <meta name="theme-color" content="#f1f5f3">
-  <title>GIRNet | Interactive research supplement</title>
-  <link rel="stylesheet" href="studio.css">
+  <title>GIRNet: Directed-Graph Learning for Interpretable Microphone Bleed Reduction</title>
+  <meta name="description" content="Audio examples, spectrograms, and an interactive bleed-matrix explorer for GIRNet: Directed-Graph Learning for Interpretable Microphone Bleed Reduction.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="GIRNet home">
-      <span class="brand-mark" aria-hidden="true">A</span>
-      <span><strong>GIRNet</strong><small>Listening Technology Lab</small></span>
-    </a>
-    <nav aria-label="Primary navigation">
-      <a href="#listen">Listening lab</a>
-      <a href="#evidence">Results</a>
-      <a href="https://github.com/its-rajesh/GIRNet">Code</a>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="mark" href="#top">GIRNet</a>
+    <nav aria-label="Sections">
+      <a href="#listen">Listen</a>
+      <a href="#compare">Spectrograms</a>
+      <a href="#matrix">Bleed matrix</a>
+      <a href="#results">Results</a>
+      <a href="#real">Real recordings</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <p class="eyebrow">Interactive research supplement</p>
-        <h1>Microphone bleed<br>in sound and graphs</h1>
-        <p class="lede">GIRNet cleans close-microphone recordings and estimates which source leaks into each microphone. The same directed estimates weight the messages exchanged between channels.</p>
-        <p class="authors">Rajesh Rameshbabu · Santhosh Reddy · Ryan M. Corey · Padmanabhan Rajan</p>
+<main id="main">
+  <div class="masthead" id="top">
+    <div class="wrap">
+      <h1><span class="name">GIRNet</span>Directed-Graph Learning for Interpretable Microphone Bleed Reduction</h1>
+      <p class="authors">
+        <span><a href="https://its-rajesh.github.io/rajesh/">Rajesh Rameshbabu</a><sup>1</sup></span>
+        <span>Santhosh Reddy<sup>1</sup></span>
+        <span>Padmanabhan Rajan<sup>2</sup></span>
+        <span>Ryan M. Corey<sup>1</sup></span>
+      </p>
+      <p class="affil">
+        <span><sup>1</sup>University of Illinois Chicago</span>
+        <span><sup>2</sup>Indian Institute of Technology Mandi</span>
+      </p>
+      <div class="links">
+        <a class="btn dark" href="https://github.com/its-rajesh/GIRNet">
+          Code
+        </a>
+        <a class="btn" href="https://github.com/its-rajesh/GIRNet/tree/main/results">Evaluation results</a>
+        <a class="btn" href="https://listeningtech.lab.uic.edu/">Listening Technology Lab</a>
       </div>
-    </section>
+    </div>
+  </div>
 
-
-    <div class="workbench">
-    <section id="listen" class="section listen-section">
-      <div class="section-heading">
-        <h2>Listen and compare</h2>
-        <p>Switch outputs at the same point in the clip. Each receiver uses a shared gain across its signals.</p>
+  <section id="overview">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">Abstract</span>
+        <p class="abstract">In live multitrack recordings, each close microphone also captures the other performers, and the strength of this bleed differs for every source–microphone pair. Neural interference-reduction models can suppress bleed, but they do not reveal which source leaks into which microphone. We propose GIRNet, a waveform separator that removes bleed from every channel while estimating a directed bleed graph, with one edge per source–microphone path, and uses the same edges to weight the exchange of information between channels. Trained and tested with an independently drawn level for every path, the graph preserves the ordering of path strengths, and the separator depends on its direction: reversing the edges degrades separation far more than equalizing them. GIRNet does not exceed the strongest black-box separator, but it separates comparably to an equal-size attention exchange while providing an explicit estimate of directed bleed that transfers to another dataset and, after fine-tuning, to another musical genre, and can be applied to real concerts without references.</p>
       </div>
-      <div class="audio-lab">
-        <label for="audio-example">Recording</label>
-        <select id="audio-example">
-          <option value="controlled">MUSDB18HQ · Motor Tapes — Shore</option>
-          <option value="saraga1">Saraga · A. V. K. Rajasimhan</option>
-          <option value="saraga2">Saraga · Akkarai Sisters</option>
-        </select>
-        <p class="control-label">Microphone</p>
-        <div id="receiver-buttons" class="choice-row"></div>
-        <p class="control-label">Output</p>
-        <div id="variant-buttons" class="choice-row models"></div>
-        <div class="transport">
-          <strong id="now-playing-label"></strong>
-          <canvas id="waveform" aria-hidden="true"></canvas>
-          <audio id="compare-player" controls preload="metadata" aria-label="Comparison audio"></audio>
-          <button type="button" id="loop" class="pill" aria-pressed="false">Loop clip</button>
-          <p id="audio-error" role="status"></p>
+      <div class="body-indent">
+        <figure class="overview-fig">
+          <img src="assets/img/girnet_overview.svg" alt="Figure 1. (a) Sources reach every microphone through paths of different strengths, giving an asymmetric directed bleed matrix. (b) GIRNet estimates the matrix from bottleneck features and uses it to weight the messages exchanged between channels; the decoder predicts the bleed, which is subtracted from each input." width="1076" height="308">
+        </figure>
+        <figcaption><b>Fig. 1.</b> (a) Each source <i>s<sub>j</sub></i> reaches every microphone <i>x<sub>i</sub></i> through a path <i>h<sub>ij</sub></i>, so the directed target <i>A</i>*<sub><i>ij</i></sub> is unequal and asymmetric. (b) An edge network estimates <i>Â</i> from the bottleneck features <b><i>B</i></b><sub><i>i</i></sub>, and the same <i>Â</i> weights the messages exchanged between channels, <span class="eq">g<sub>i</sub> = Σ<sub>j≠i</sub> Â<sub>ij</sub> W<sub>m</sub> B<sub>j</sub></span>. The decoder predicts the bleed <i>r̂<sub>i</sub></i>, which is subtracted from <i>x<sub>i</sub></i>.</figcaption>
+        <div class="stats">
+          <div><strong>0.784</strong><span>within-mixture correlation of estimated and true edge levels (dB)</span></div>
+          <div><strong>6.32 dB</strong><span>mean SI-SDR improvement, 4,500 test mixtures</span></div>
+          <div><strong>−3.63 dB</strong><span>SI-SDRi change when the graph is transposed, weights fixed</span></div>
+          <div><strong>0.86M</strong><span>edge-estimator parameters, of 15.73M in total</span></div>
         </div>
-        <p id="audio-note" class="audio-note"></p>
       </div>
-    </section>
-    <section id="matrix-lab" class="section matrix-section">
-      <div class="section-heading">
-        <h2>Trace a bleed path</h2>
-        <p>Columns are sources and rows are microphones. Select a cell to trace the path and hear its receiving microphone on the MUSDB clip.</p>
+    </div>
+  </section>
+
+  <section id="listen">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">01 · Listen</span>
+        <div>
+          <h2>Switch systems without losing your place</h2>
+          <p>Pick a microphone and switch between the contaminated input, the estimates, and the clean reference during playback; the playhead stays put. The spectrogram follows the signal you hear. All signals of one microphone share one gain, so loudness differences are real.</p>
+        </div>
       </div>
 
-      <div class="matrix-controls" role="group" aria-label="Matrix dataset">
-        <button class="pill active" data-matrix-set="controlled">Controlled MUSDB</button>
-        <button class="pill" data-matrix-set="saraga">Real Saraga</button>
-        <button class="pill matrix-view active" data-matrix-view="true">True paths</button>
-        <button class="pill matrix-view" data-matrix-view="predicted">GIRNet estimate</button>
-        <button class="pill matrix-view" data-matrix-view="error">Estimate − true</button>
-      </div>
+      <div class="examples" id="example-picker" role="tablist" aria-label="Audio example"></div>
 
-      <div class="matrix-workbench">
-        <div class="matrix-panel">
-          <div id="matrix" class="matrix" role="group" aria-label="Directed bleed matrix"></div>
-          <div class="scale" id="matrix-scale"></div>
+      <div class="listen-grid">
+        <div class="card player">
+          <div class="controls">
+            <div><span class="ctl-label">Microphone</span><div class="seg" id="mic-seg"></div></div>
+            <div><span class="ctl-label">Signal</span><div class="seg" id="var-seg"></div></div>
+          </div>
+          <div class="player-top">
+            <button class="play" id="main-play" aria-label="Play"></button>
+            <div class="now"><small>Now playing</small><strong id="now-label"></strong></div>
+            <span class="time" id="main-time">0:00.0 / 0:05.0</span>
+            <button class="loop" id="loop" aria-pressed="false" title="Loop the clip">Loop</button>
+          </div>
+          <div class="spec-wrap">
+            <div class="faxis" id="main-faxis" style="height:220px"></div>
+            <div class="spec" id="main-spec" style="height:220px" title="Click or drag to seek"><canvas></canvas><div class="loading">Computing spectrogram…</div></div>
+          </div>
+          <div class="taxis" id="main-taxis"></div>
+          <div class="scorebar" id="scorebar"></div>
+          <p class="note" id="example-note"></p>
+          <p class="hint"><kbd>Space</kbd> play / pause · <kbd>1</kbd>–<kbd>5</kbd> switch signal · <kbd>←</kbd> <kbd>→</kbd> previous / next microphone</p>
         </div>
-        <div class="graph-panel">
-          <svg id="graph" viewBox="0 0 500 410" role="img" aria-label="Directed graph rendering of the selected matrix">
-            <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="context-stroke"/></marker></defs>
-            <g id="graph-edges"></g><g id="graph-nodes"></g>
-          </svg>
-          <div id="edge-readout" class="edge-readout" aria-live="polite"></div>
-          <button type="button" class="pill" id="reverse-edge">Reverse direction</button>
-        </div>
-        <aside class="matrix-notes">
-          <div id="matrix-context"></div>
-          <dl class="metric-list" id="matrix-metrics"></dl>
-          <p class="caution" id="matrix-caution"></p>
+        <aside class="card guide">
+          <h3>What to listen for</h3>
+          <ol>
+            <li>Start on <b>Input</b> and find the instruments that do not belong to this microphone.</li>
+            <li>Switch to <b>GIRNet</b> while playing; those instruments should drop.</li>
+            <li>Compare against <b>Attention</b> and <b>HTDemucs</b>, then the <b>Reference</b>.</li>
+            <li>The Saraga clips are live concerts: there is no clean reference, so judge by ear.</li>
+          </ol>
+          <p>Example 2 is the test mixture on which GIRNet scored highest. On it, as on average, HTDemucs scores higher; the scores per microphone are listed under the player.</p>
         </aside>
       </div>
-    </section>
     </div>
+  </section>
 
-
-    <section id="evidence" class="section evidence-section">
-      <div class="section-heading">
-        <h2>Benchmark results</h2>
-        <p>4,500 heterogeneous mixtures from 50 held-out MUSDB18HQ songs.</p>
+  <section id="compare">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">02 · Spectrograms</span>
+        <div>
+          <h2>Reference, input, and estimate on one time axis</h2>
+          <p>The three spectrograms share a time axis, a log-frequency axis, and one absolute dB scale. Click any panel to play that signal from the point you clicked; the playhead moves across all three.</p>
+        </div>
       </div>
+      <div class="controls">
+        <div><span class="ctl-label">Example</span><div class="seg" id="cmp-ex"></div></div>
+        <div><span class="ctl-label">Microphone</span><div class="seg" id="cmp-mic"></div></div>
+        <div><span class="ctl-label">Estimate</span><div class="seg" id="cmp-est"></div></div>
+      </div>
+      <div class="card cmp" id="cmp-rows"></div>
+      <div class="colorbar"><span class="num" id="cb-lo"></span><i id="colorbar"></i><span class="num" id="cb-hi"></span><span>re full scale</span></div>
+    </div>
+  </section>
 
-      <div class="results-grid">
-        <div class="table-card">
-          <table>
-            <thead><tr><th>System</th><th>SI-SDRi</th><th>SIRi</th><th>SAR</th><th>Params</th><th>5-s runtime</th><th>Directed <i>A</i></th></tr></thead>
+  <section id="matrix">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">03 · Bleed matrix</span>
+        <div>
+          <h2>Which source leaks into which microphone</h2>
+          <p>Row <i>i</i> is the receiving microphone and column <i>j</i> the leaking source, so entry <i>Â<sub>ij</sub></i> is the level of source <i>j</i> in microphone <i>i</i>. Hover or click a cell, an arrow, or a point; the same path is highlighted in every view.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div><span class="ctl-label">Matrix</span><div class="seg" id="mx-set"></div></div>
+      </div>
+      <div class="card mx-top" id="mx-top">
+        <div class="mx-maps" id="mx-maps"></div>
+        <div class="mx-graph">
+          <div class="mx-title" id="graph-title">Directed graph</div>
+          <div class="mx-sub" id="graph-sub"></div>
+          <svg id="graph" viewBox="0 0 400 300" role="img" aria-label="Directed bleed graph"></svg>
+        </div>
+      </div>
+      <div class="mx-row3">
+        <div class="card readout" id="readout" aria-live="polite"></div>
+        <div class="card mx-text" id="mx-text"></div>
+        <div class="card scatter" id="scatter-card">
+          <div class="mx-title">Estimated versus true</div>
+          <div class="mx-sub">12 paths of this mixture; dashed: estimate = truth</div>
+          <svg id="scatter" viewBox="0 0 320 240" role="img" aria-label="Estimated versus true edge levels"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">04 · Results</span>
+        <div>
+          <h2>Separation, graph recovery, and graph use</h2>
+          <p>All systems are evaluated on the same 4,500 random-level MUSDB18-HQ test mixtures (50 songs), with every directed path level drawn independently from −40 to 0 dB.</p>
+        </div>
+      </div>
+      <div class="body-indent">
+        <div class="table-scroll">
+          <table class="table">
+            <thead><tr><th>System</th><th>SI-SDRi</th><th>SIRi</th><th>SAR</th><th>Params</th><th>Runtime (5 s)</th><th>Outputs <i>Â</i></th></tr></thead>
             <tbody>
-              <tr class="focus"><th>GIRNet</th><td>6.316</td><td>12.350</td><td>17.242</td><td>15.73M</td><td>51.7 ms</td><td><span class="yes">yes</span></td></tr>
-              <tr><th>Attention</th><td>6.376</td><td>12.647</td><td>16.996</td><td>15.92M</td><td>56.1 ms</td><td>—</td></tr>
-              <tr><th>HTDemucs</th><td><b>7.127</b></td><td><b>15.027</b></td><td><b>17.937</b></td><td>41.98M</td><td>101.3 ms</td><td>—</td></tr>
-              <tr><th>cGANIR</th><td>−2.431</td><td>2.678</td><td>12.138</td><td>7.70M</td><td>—</td><td>—</td></tr>
-              <tr><th>CAE</th><td>−2.495</td><td>6.943</td><td>8.852</td><td>1.08M</td><td>—</td><td>—</td></tr>
-              <tr><th>KAMIR</th><td>−1.226</td><td>4.039</td><td>13.565</td><td>0</td><td>—</td><td>matrix*</td></tr>
+              <tr class="focus"><th>GIRNet</th><td>6.32</td><td>12.35</td><td>17.24</td><td>15.73M</td><td>51.7 ms</td><td>yes</td></tr>
+              <tr><th>Attention</th><td>6.38</td><td>12.65</td><td>17.00</td><td>15.92M</td><td>56.1 ms</td><td>—</td></tr>
+              <tr><th>HTDemucs</th><td><b>7.13</b></td><td><b>15.03</b></td><td><b>17.94</b></td><td>41.98M</td><td>101.3 ms</td><td>—</td></tr>
+              <tr class="grp"><th>KAMIR</th><td>−1.23</td><td>4.04</td><td>13.57</td><td>0</td><td>—</td><td>yes</td></tr>
+              <tr><th>cGANIR</th><td>−2.43</td><td>2.68</td><td>12.14</td><td>7.70M</td><td>—</td><td>—</td></tr>
+              <tr><th>CAE</th><td>−2.50</td><td>6.94</td><td>8.85</td><td>1.08M</td><td>—</td><td>—</td></tr>
             </tbody>
           </table>
-          <p class="table-note">dB metrics on the random-level test (4,500 mixtures, 50 songs); all learned systems trained on the same random-level data. Runtime: batch size 2, measured sequentially on an idle RTX PRO 6000 Blackwell Max-Q. GIRNet vs Attention SI-SDRi difference is not statistically resolved (95% CI [−0.02, 0.14] dB). *KAMIR estimates a leakage matrix, but does not provide GIRNet’s supervised segment-level graph semantics.</p>
         </div>
+        <p class="tnote">dB. All learned systems are trained on the same random-level data. The GIRNet–Attention SI-SDRi difference is not resolved (95% CI [−0.02, 0.14] dB; whole songs resampled, 20,000 replicates). Runtime: batch of 2, one RTX PRO 6000 Blackwell Max-Q.</p>
 
-        <div class="graph-card">
-          <p class="kicker">GRAPH RECOVERY</p>
-          <div class="graph-number">0.784</div>
-          <p>within-mixture Pearson correlation <i>ρ</i></p>
-          <div class="mini-metrics"><span><b>79.97%</b> edge-order</span><span><b>5.45 dB</b> MAE</span><span><b>50.76%</b> strongest edge</span></div>
-          <p class="fineprint">Strongest-edge chance: 8.33%. The graph follows the paths, not source loudness: with paths fixed, independent source gains of up to ±6 dB lower <i>ρ</i> only to 0.750 (0.679 at ±12 dB). Estimated levels compress the dB range, so the graph ranks paths rather than measuring their gains.</p>
+        <div class="res-grid">
+          <div class="card res-card">
+            <h3>Graph recovery</h3>
+            <p>Correlation between estimated and true edge levels within each mixture, averaged over 4,500 mixtures.</p>
+            <div class="big">ρ = 0.784</div>
+            <div class="kv">
+              <div><strong>79.97%</strong><span>edge pairs ordered correctly</span></div>
+              <div><strong>50.76%</strong><span>strongest edge found (chance 8.33%)</span></div>
+              <div><strong>5.45 dB</strong><span>mean absolute error</span></div>
+            </div>
+            <p class="tnote">With paths fixed, changing source loudness by up to ±6 dB lowers ρ only to 0.750. The estimates compress the dB range, so the graph ranks paths rather than measuring their gains.</p>
+          </div>
+          <div class="card res-card">
+            <h3>Replace the graph, keep the weights</h3>
+            <p>SI-SDRi when the exchange graph is swapped at inference; the network and the audio are unchanged.</p>
+            <div class="bars" id="bars"></div>
+            <p class="tnote">Oracle: true graph. Transposed: <i>A<sub>ij</sub></i> ← <i>A</i>*<sub><i>ji</i></sub>. Shuffled: true values on permuted edges. Uniform: every edge at the mean. Zero: no messages.</p>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="intervention-card">
-        <div><p class="kicker">FIXED-WEIGHT INTERVENTION</p><h3>Change only the graph. Watch the separator respond.</h3><p>Network weights and audio remain fixed. Oracle paths help slightly; transposing or permuting the edges hurts far more than equalizing them, and removing all messages hurts most.</p></div>
-        <div id="intervention-bars" class="intervention-bars" aria-label="Graph intervention SI-SDR improvement"></div>
+  <section id="real">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-num">05 · Beyond MUSDB</span>
+        <div>
+          <h2>Carnatic recordings, controlled and live</h2>
+          <p>Sanidha provides isolated Carnatic stems, so paths are known; Saraga provides real concert multitracks, where the bleed is real and no references exist. Both use vocals, violin, mridangam, and ghatam.</p>
+        </div>
       </div>
-    </section>
-
-    <section id="external" class="section external-section">
-      <div class="section-heading">
-        <h2>External validation</h2>
-        <p>Sanidha tests graph recovery after cross-domain adaptation. Saraga asks a different question: can the model expose plausible directed structure when clean references do not exist?</p>
+      <div class="body-indent real-grid">
+        <div class="card res-card">
+          <span class="tag">Sanidha · held-out performances</span>
+          <div class="big">9.95 dB</div>
+          <p>SI-SDRi after fine-tuning in six leave-one-performance-out folds (2.27 dB without fine-tuning).</p>
+          <div class="kv">
+            <div><strong>0.71</strong><span>graph ρ</span></div>
+            <div><strong>76.6%</strong><span>pair order</span></div>
+            <div><strong>6.1 dB</strong><span>edge error</span></div>
+          </div>
+        </div>
+        <div class="card res-card">
+          <span class="tag">Saraga · 46 concert recordings</span>
+          <div class="big">5 dB</div>
+          <p>Mridangam → ghatam is the strongest path of the median graph over 900 excerpts, 5 dB above the reverse path. The edges span 8 dB. Two of these concerts are in <a href="#listen">Listen</a>; the median matrix is in <a href="#matrix">Bleed matrix</a>.</p>
+          <p class="tnote">Saraga values are calibrated model estimates; no measured reference exists to check them against.</p>
+        </div>
       </div>
-      <div class="external-grid">
-        <article><span class="dataset-tag">SANIDHA · CONTROLLED</span><strong>9.95 dB</strong><h3>Held-out SI-SDR improvement</h3><p>Six held-out performances. Graph recovery remains correlated with the known construction.</p><dl><div><dt>Graph <i>ρ</i></dt><dd>0.708</dd></div><div><dt>Pair order</dt><dd>76.61%</dd></div><div><dt>Edge MAE</dt><dd>6.08 dB</dd></div></dl></article>
-        <article><span class="dataset-tag">SARAGA · REAL</span><strong>46</strong><h3>Reference-free recordings</h3><p>Five concerts, 900 segments. The population graph identifies mridangam → ghatam microphone as the strongest median direction.</p><dl><div><dt>Ghatam burden</dt><dd>0.050</dd></div><div><dt>Mridangam share</dt><dd>57.0%</dd></div><div><dt>Interpretation</dt><dd>relative</dd></div></dl></article>
-        <article class="scope-card"><span class="dataset-tag">SCOPE</span><h3>What the matrix is—and is not</h3><p>On controlled data, <i>A</i> is supervised against known amplitude ratios. On Saraga, it is a calibrated model score: useful for ordering and relative attribution, but not a measured acoustic transfer gain or contamination percentage.</p></article>
-      </div>
-    </section>
+    </div>
+  </section>
+</main>
 
-    <section class="section method-strip">
-      <h2>Reproducibility</h2>
-      <p>Evaluation artifacts record checkpoint hashes, dataset-manifest hashes, source order, software versions, metric definitions, and 20,000-replicate complete-song bootstrap intervals.</p>
-      <div class="method-links"><a class="button primary" href="https://github.com/its-rajesh/GIRNet">Browse code & results ↗</a><a class="button ghost" href="https://github.com/its-rajesh/GIRNet/tree/main/results">Evaluation artifacts ↗</a></div>
-    </section>
-  </main>
+<footer>
+  <div class="wrap">
+    <span>Rameshbabu, Reddy, Rajan, and Corey · <a href="https://listeningtech.lab.uic.edu/">Listening Technology Lab</a>, University of Illinois Chicago</span>
+    <span>Audio clips are 5-s research examples; headphones recommended.</span>
+  </div>
+</footer>
 
-  <footer>
-    <div><strong>GIRNet</strong><p>Directed-graph learning for interpretable microphone bleed reduction.</p></div>
-    <div><p>Listening Technology Lab · University of Illinois Chicago</p><p>Audio examples are short research demonstrations. Use headphones.</p></div>
-  </footer>
-  <script src="app.js?v=studio"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
