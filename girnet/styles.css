@@ -7,8 +7,8 @@
   --wrap:1100px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.6 var(--serif);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+html{font-size:17px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19.5px/1.6 var(--serif);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--ink);margin:0}

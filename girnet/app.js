@@ -27,17 +27,21 @@ const url = (ex, mic, v) => `${EX[ex].base}/${mic}_${v}.wav`;
 
 /* ---------- colormap (ivory → sepia → crimson-black), shared by spectrograms and matrices ---------- */
 const STOPS = [[0, [247, 243, 234]], [.22, [234, 222, 200]], [.45, [204, 166, 122]], [.66, [156, 90, 60]], [.84, [100, 28, 36]], [1, [30, 12, 14]]];
-const LUT = (() => {
+const makeLUT = stops => {
   const t = new Uint8ClampedArray(256 * 3);
   for (let k = 0; k < 256; k++) {
-    const x = k / 255; let s = 0; while (s < STOPS.length - 2 && x > STOPS[s + 1][0]) s++;
-    const [x0, c0] = STOPS[s], [x1, c1] = STOPS[s + 1], u = (x - x0) / (x1 - x0);
+    const x = k / 255; let s = 0; while (s < stops.length - 2 && x > stops[s + 1][0]) s++;
+    const [x0, c0] = stops[s], [x1, c1] = stops[s + 1], u = (x - x0) / (x1 - x0);
     for (let c = 0; c < 3; c++) t[k * 3 + c] = c0[c] + (c1[c] - c0[c]) * u;
   }
   return t;
-})();
+};
+const LUT = makeLUT(STOPS);
+// spectrograms: magma (perceptually uniform, dark = quiet)
+const SPEC_STOPS = [[0, [0, 0, 4]], [.13, [28, 16, 68]], [.25, [79, 18, 123]], [.38, [129, 37, 129]], [.5, [181, 54, 122]], [.63, [229, 80, 100]], [.75, [251, 135, 97]], [.88, [254, 194, 135]], [1, [252, 253, 191]]];
+const SLUT = makeLUT(SPEC_STOPS);
 const lutColor = t => { const k = Math.round(255 * Math.max(0, Math.min(1, t))) * 3; return `rgb(${LUT[k]},${LUT[k + 1]},${LUT[k + 2]})`; };
-const gradientCSS = () => `linear-gradient(90deg,${STOPS.map(([x, c]) => `rgb(${c.join(",")}) ${x * 100}%`).join(",")})`;
+const gradientCSS = (stops = STOPS) => `linear-gradient(90deg,${stops.map(([x, c]) => `rgb(${c.join(",")}) ${x * 100}%`).join(",")})`;
 
 /* ---------- spectrogram engine ---------- */
 const N = 2048, HOP = 256, ROWS = 220, FMIN = 40, FMAX = 16000, DB_LO = -90, DB_HI = -20;
@@ -83,7 +87,7 @@ function spectrogram(src) {
         if (b1 - b0 < 1) { const c = (b0 + b1) / 2, k = Math.floor(c), u = c - k; p = pw[k] * (1 - u) + pw[Math.min(k + 1, N / 2)] * u; }
         else { let s = 0, m = 0; for (let k = Math.ceil(b0); k <= Math.min(Math.floor(b1), N / 2); k++) { s += pw[k]; m++; } p = m ? s / m : 0; }
         const db = 10 * Math.log10(p / ref + 1e-14), q = Math.round(255 * Math.max(0, Math.min(1, (db - DB_LO) / (DB_HI - DB_LO)))) * 3;
-        const i = (r * frames + t) * 4; img.data[i] = LUT[q]; img.data[i + 1] = LUT[q + 1]; img.data[i + 2] = LUT[q + 2]; img.data[i + 3] = 255;
+        const i = (r * frames + t) * 4; img.data[i] = SLUT[q]; img.data[i + 1] = SLUT[q + 1]; img.data[i + 2] = SLUT[q + 2]; img.data[i + 3] = 255;
       }
     }
     const c = document.createElement("canvas"); c.width = frames; c.height = ROWS; c.getContext("2d").putImageData(img, 0, 0);
@@ -104,12 +108,12 @@ function drawSpec(cv, spec, frac, {dim = false, line = true} = {}) {
   g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, h);
   if (!spec) return;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(spec.canvas, 0, 0, w, h);
-  g.strokeStyle = "rgba(28,26,23,.07)"; g.lineWidth = 1;
+  g.strokeStyle = "rgba(255,255,255,.10)"; g.lineWidth = 1;
   for (const f of [100, 1000, 10000]) { const y = Math.round(yOfFreq(f) * h) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   if (frac == null) return;
   const x = Math.round(frac * w);
-  if (dim) { g.fillStyle = "rgba(247,243,234,.6)"; g.fillRect(x, 0, w - x, h); }
-  if (line) { g.fillStyle = "#8c1d2c"; g.fillRect(x - Math.round(dpr), 0, Math.max(2, Math.round(1.5 * dpr)), h); }
+  if (dim) { g.fillStyle = "rgba(0,0,4,.5)"; g.fillRect(x, 0, w - x, h); }
+  if (line) { g.fillStyle = "#ffffff"; g.fillRect(x - Math.round(dpr), 0, Math.max(2, Math.round(1.5 * dpr)), h); }
 }
 function freqAxis(el) {
   el.innerHTML = [[100, "100"], [300, "300"], [1000, "1k"], [3000, "3k"], [10000, "10k Hz"]]
@@ -259,7 +263,7 @@ function syncButtons() {
     b.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
   });
 }
-$("#colorbar").style.background = gradientCSS();
+$("#colorbar").style.background = gradientCSS(SPEC_STOPS);
 $("#cb-lo").textContent = minus(`${DB_LO} dB`); $("#cb-hi").textContent = minus(`${DB_HI} dB`);
 
 /* ---------- 03 bleed-matrix explorer ---------- */
