@@ -12,28 +12,28 @@
   ],
   "sisdri_db": {
     "vocals": {
-      "girnet": 5.69,
+      "girnet": 7.67,
       "attention": 7.86,
       "htdemucs": 8.21
     },
     "drums": {
-      "girnet": 23.75,
+      "girnet": 25.63,
       "attention": 24.21,
       "htdemucs": 26.57
     },
     "bass": {
-      "girnet": 28.36,
+      "girnet": 29.21,
       "attention": 28.86,
       "htdemucs": 32.71
     },
     "other": {
-      "girnet": 8.56,
+      "girnet": 9.49,
       "attention": 8.56,
       "htdemucs": 14.99
     }
   },
   "mean_sisdri_db": {
-    "girnet": 16.59,
+    "girnet": 18.0,
     "attention": 17.37,
     "htdemucs": 20.62
   },

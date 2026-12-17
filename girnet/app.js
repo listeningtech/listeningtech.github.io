@@ -25,8 +25,8 @@ const EX = {
 };
 const url = (ex, mic, v) => `${EX[ex].base}/${mic}_${v}.wav`;
 
-/* ---------- colormap (paper → navy → ink), shared by spectrograms and matrices ---------- */
-const STOPS = [[0, [251, 250, 246]], [.22, [222, 227, 233]], [.45, [146, 167, 194]], [.66, [63, 101, 148]], [.84, [29, 58, 95]], [1, [12, 20, 34]]];
+/* ---------- colormap (ivory → sepia → crimson-black), shared by spectrograms and matrices ---------- */
+const STOPS = [[0, [247, 243, 234]], [.22, [234, 222, 200]], [.45, [204, 166, 122]], [.66, [156, 90, 60]], [.84, [100, 28, 36]], [1, [30, 12, 14]]];
 const LUT = (() => {
   const t = new Uint8ClampedArray(256 * 3);
   for (let k = 0; k < 256; k++) {
@@ -101,15 +101,15 @@ function fitCanvas(cv) {
 }
 function drawSpec(cv, spec, frac, {dim = false, line = true} = {}) {
   const [w, h, dpr] = fitCanvas(cv), g = cv.getContext("2d");
-  g.fillStyle = "#fbfaf6"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, h);
   if (!spec) return;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(spec.canvas, 0, 0, w, h);
-  g.strokeStyle = "rgba(21,23,28,.07)"; g.lineWidth = 1;
+  g.strokeStyle = "rgba(28,26,23,.07)"; g.lineWidth = 1;
   for (const f of [100, 1000, 10000]) { const y = Math.round(yOfFreq(f) * h) + .5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
   if (frac == null) return;
   const x = Math.round(frac * w);
-  if (dim) { g.fillStyle = "rgba(251,250,246,.58)"; g.fillRect(x, 0, w - x, h); }
-  if (line) { g.fillStyle = "#9b4a2c"; g.fillRect(x - Math.round(dpr), 0, Math.max(2, Math.round(1.5 * dpr)), h); }
+  if (dim) { g.fillStyle = "rgba(247,243,234,.6)"; g.fillRect(x, 0, w - x, h); }
+  if (line) { g.fillStyle = "#8c1d2c"; g.fillRect(x - Math.round(dpr), 0, Math.max(2, Math.round(1.5 * dpr)), h); }
 }
 function freqAxis(el) {
   el.innerHTML = [[100, "100"], [300, "300"], [1000, "1k"], [3000, "3k"], [10000, "10k Hz"]]
@@ -270,10 +270,10 @@ const MX = {
   saraga: {label: "Saraga median", names: CARN, truth: null, pred: SARAGA_MEDIAN, lo: -25, hi: -15, listen: "saraga1"}
 };
 const M = {set: "musdbA", sel: [1, 2], view: "pred", right: "pred"};
-function divColor(u) {   // diverging: navy (underestimate) – paper – terracotta (overestimate)
-  u = Math.max(-1, Math.min(1, u)); const a = Math.abs(u), end = u < 0 ? [29, 58, 95] : [155, 74, 44], mid = [246, 244, 238];
+function divColor(u) {   // diverging: slate (underestimate) – ivory – crimson (overestimate)
+  u = Math.max(-1, Math.min(1, u)); const a = Math.abs(u), end = u < 0 ? [52, 74, 94] : [140, 29, 44], mid = [245, 240, 230];
   const c = mid.map((m0, k) => Math.round(m0 + (end[k] - m0) * a));
-  return [`rgb(${c.join(",")})`, a > .55 ? "#fff" : "#15171c"];
+  return [`rgb(${c.join(",")})`, a > .55 ? "#fff" : "#1c1a17"];
 }
 const POS = [[200, 46], [338, 150], [200, 254], [62, 150]];
 const ABBR = {vocals: "V", drums: "D", bass: "B", other: "O", violin: "Vn", mridangam: "M", ghatam: "G"};
@@ -285,10 +285,10 @@ function renderMx() {
   const err = m.truth && M.right === "err";
   const toggle = m.truth ? `<span class="mini-seg" id="rview">${[["pred", "Estimate"], ["err", "Estimate − true"]].map(([k, l]) => `<button class="${k === M.right ? "on" : ""}" data-r="${k}">${l}</button>`).join("")}</span>` : "";
   const maps = m.truth ? [["truth", "<span>True levels</span>", "constructed before rendering"],
-      [err ? "err" : "pred", `<span>${err ? "Error" : "GIRNet estimate"}</span>${toggle}`, err ? "estimate minus true level; warm: overestimated" : "from the contaminated audio only"]]
+      [err ? "err" : "pred", `<span>${err ? "Error" : "GIRNet estimate"}</span>${toggle}`, err ? "estimate minus true level; crimson: overestimated" : "from the contaminated audio only"]]
     : [["pred", "<span>GIRNet estimate</span>", "median over 900 excerpts, calibrated dB"]];
   const value = (key, i, j) => key === "err" ? (m.truth[i][j] == null ? null : m.pred[i][j] - m.truth[i][j]) : m[key][i][j];
-  const color = (key, v) => key === "err" ? divColor(v / 20) : (t => [lutColor(t), t > .55 ? "#fff" : "#15171c"])((v - m.lo) / (m.hi - m.lo));
+  const color = (key, v) => key === "err" ? divColor(v / 20) : (t => [lutColor(t), t > .55 ? "#fff" : "#1c1a17"])((v - m.lo) / (m.hi - m.lo));
   const box = $("#mx-maps"); box.classList.toggle("single", !m.truth);
   box.innerHTML = maps.map(([key, t, s]) => `<div><div class="mx-title">${t}</div><div class="mx-sub">${s}</div><div class="heat" data-map="${key}">
       <span class="lab corner">mic ↓<br>source →</span>${m.names.map(n => `<span class="lab">${cap(n)}</span>`).join("")}
@@ -325,7 +325,7 @@ function drawGraph() {
   let html = "";
   for (const e of edges) {
     const {a, b, c} = arrowPath(e.j, e.i), sel = e.i === si && e.j === sj, t = Math.max(0, Math.min(1, e.t));
-    const col = sel ? "#9b4a2c" : lutColor(.3 + .7 * t), w = .8 + 5.2 * t;
+    const col = sel ? "#8c1d2c" : lutColor(.3 + .7 * t), w = .8 + 5.2 * t;
     const tx = b[0] - c[0], ty = b[1] - c[1], tl = Math.hypot(tx, ty), ux = tx / tl, uy = ty / tl, hl = 7 + w * .9, hw = 3.5 + w * .6;
     const tip = [b[0] + ux * 4, b[1] + uy * 4], base = [tip[0] - ux * hl, tip[1] - uy * hl];
     html += `<g class="g-edge-grp" data-i="${e.i}" data-j="${e.j}" style="cursor:pointer">
@@ -348,11 +348,11 @@ function drawScatter() {
   let h = `<g class="ax">`;
   for (const v of [-40, -30, -20, -10, 0]) h += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${t}" y2="${H - b}"/><line x1="${l}" x2="${W - r}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${sx(v)}" y="${H - b + 14}" text-anchor="middle">${minus(v)}</text><text x="${l - 6}" y="${sy(v) + 3}" text-anchor="end">${minus(v)}</text>`;
   h += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle">true level (dB)</text><text transform="translate(11 ${(t + H - b) / 2}) rotate(-90)" text-anchor="middle">estimate (dB)</text></g>`;
-  h += `<line x1="${sx(-40)}" y1="${sy(-40)}" x2="${sx(0)}" y2="${sy(0)}" stroke="#9aa0a8" stroke-dasharray="4 4"/>`;
+  h += `<line x1="${sx(-40)}" y1="${sy(-40)}" x2="${sx(0)}" y2="${sy(0)}" stroke="#a39a8c" stroke-dasharray="4 4"/>`;
   const [si, sj] = M.sel;
   m.truth.forEach((row, i) => row.forEach((tv, j) => {
     if (tv == null) return; const pv = m.pred[i][j], sel = i === si && j === sj;
-    h += `<circle class="pt" data-i="${i}" data-j="${j}" cx="${sx(tv)}" cy="${sy(Math.max(-40, Math.min(0, pv)))}" r="${sel ? 7 : 4.8}" fill="${sel ? "#9b4a2c" : "#1d3a5f"}" fill-opacity="${sel ? 1 : .75}" stroke="#fff" stroke-width="1.2"><title>${cap(m.names[j])} → ${m.names[i]}: true ${tv.toFixed(1)}, estimate ${pv.toFixed(1)} dB</title></circle>`;
+    h += `<circle class="pt" data-i="${i}" data-j="${j}" cx="${sx(tv)}" cy="${sy(Math.max(-40, Math.min(0, pv)))}" r="${sel ? 7 : 4.8}" fill="${sel ? "#8c1d2c" : "#3d3830"}" fill-opacity="${sel ? 1 : .75}" stroke="#fff" stroke-width="1.2"><title>${cap(m.names[j])} → ${m.names[i]}: true ${tv.toFixed(1)}, estimate ${pv.toFixed(1)} dB</title></circle>`;
   }));
   const svg = $("#scatter"); svg.innerHTML = h;
   svg.querySelectorAll(".pt").forEach(p => { const s = () => select(+p.dataset.i, +p.dataset.j); p.onmouseenter = s; p.onclick = s; });
